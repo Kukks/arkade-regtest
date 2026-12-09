@@ -354,8 +354,6 @@ async function start(opts) {
   const requested = opts.profiles.length ? opts.profiles : fromEnv.length ? fromEnv : DEFAULT_PROFILES;
   const active = new Set(resolveProfiles(requested));
 
-  if (active.has('taxi') && !env('EMULATOR_IMAGE')) fail('taxi requires EMULATOR_IMAGE');
-
   // Emulator opt-out: clearing EMULATOR_IMAGE disables it — and the solver,
   // covclaimd and executor, which require the emulator.
   if (!env('EMULATOR_IMAGE')) {
