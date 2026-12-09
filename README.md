@@ -83,7 +83,7 @@ Services are grouped into compose profiles so you can bring up just the tier you
 | `intent-solver` | intent-solver                                                     | `ark`, `emulator`, `lightning`, `nostr` |
 | `executor`      | executor                                                          | `ark`, `emulator`          |
 | `lnurl`         | lnurl-server                                                      | `ark`, `emulator`, `covclaimd`, `intent-solver`, `nostr` |
-| `taxi`          | taxi (opt-in)                                                     | `ark`, `emulator`          |
+| `taxi`          | taxi (opt-in)                                                     | `ark`                      |
 | `evm-e2e`       | anvil, evm-pricefeed, evm-init, intent-solver-evm-send, intent-solver-evm-receive | `ark`, `emulator`          |
 | `sync`          | bucket-sync, bucket-sync-initdb                                   | `base`                     |
 | `nostr`         | strfry                                                            | `base`                     |
@@ -484,14 +484,14 @@ No build cache step is needed — the stack is pulled Docker images only.
 
 ### Taxi payments
 
-Taxi is opt-in and uses the same arkd, emulator and persistent Compose lifecycle as the other services. Build the current Taxi checkout, then start with the time-based expiry and fee-free `.env.taxi` fixture:
+Taxi is opt-in and uses the stack's arkd and persistent Compose lifecycle, without the emulator: `.env.taxi` pins arkd v0.9.27, whose signer runs Arkade Script itself. Build the current Taxi checkout, then start with the time-based expiry and fee-free `.env.taxi` fixture:
 
 ```bash
 docker build -t arkade-taxi:regtest /path/to/arkade-taxi
 node regtest.mjs start --env .env.taxi
 ```
 
-Set `TAXI_IMAGE` in your shell or override file to use another locally built or published image. The image must support `TAXI_ESPLORA_URL` (Taxi `ffdeff7` or later). A fresh stack sends one `TAXI_FLOAT_SATS` payment to Taxi's runtime funding address and enables free bitcoin and asset fares. Taxi's own inventory maintenance splits that coin for parallel use; quote availability may lag funding while that transaction is indexed. The default positive reserve is one sat; override `TAXI_OPERATOR_MIN_RESERVE_SATS` for reserve scenarios.
+Set `TAXI_IMAGE` in your shell or override file to use another locally built or published image. The image must run without an emulator (Taxi 2.0.0 or later). A fresh stack sends one `TAXI_FLOAT_SATS` payment to Taxi's runtime funding address and enables free bitcoin and asset fares. Taxi's own inventory maintenance splits that coin for parallel use; quote availability may lag funding while that transaction is indexed. The default positive reserve is one sat; override `TAXI_OPERATOR_MIN_RESERVE_SATS` for reserve scenarios.
 
 The public API is `http://localhost:8080`, and the admin console/API is `http://localhost:8081`; both bind only to loopback. Override `TAXI_HTTP_PORT` and `TAXI_ADMIN_PORT` alongside the existing host port settings to isolate simultaneous stacks. The configured operator key is public and only for regtest.
 
